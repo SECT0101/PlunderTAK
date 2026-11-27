@@ -1,0 +1,25 @@
+name: release
+
+# Publishing a release (tag like v1.0.0) attaches PlunderTAK-v1.0.0.zip: the PlunderTAK folder, ready to copy
+# to the computer the Plunder Bug plugs into.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - name: Attach PlunderTAK-<version>.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          zip -r "PlunderTAK-${TAG}.zip" PlunderTAK -x '*/__pycache__/*' '*/data/*'
+          gh release upload "$TAG" "PlunderTAK-${TAG}.zip" --clobber

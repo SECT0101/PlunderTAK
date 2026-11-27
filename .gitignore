@@ -1,0 +1,19 @@
+# Never commit TAK certificates or keys
+*.p12
+*.pem
+*.key
+*.crt
+*.zip
+
+# Settings, state, certificates and logs saved next to PlunderTAK
+PlunderTAK/data/
+*.cfg
+web-password.txt
+state.json
+
+# Local test artifacts
+__pycache__/
+*.pyc
+*.log
+*.pcap
+.DS_Store

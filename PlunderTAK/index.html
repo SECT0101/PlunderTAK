@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlunderTAK</title>
+<style>
+:root{--bg:#100f0c;--panel:#1c1a14;--line:#3a3426;--text:#ece6d8;--dim:#a39a85;--acc:#e3b341;--warn:#f2b631;--crit:#ff5c5c;--info:#4fb3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0a0907;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;letter-spacing:.5px}
+header h1 b{color:var(--acc)}
+header .ed{color:var(--dim);font-size:12px}
+.pill{padding:2px 9px;border-radius:10px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
+.pill.ok{color:#0a0907;background:var(--good);border-color:var(--good)}
+.pill.bad{color:#fff;background:#8a2a2a;border-color:#a33}
+.pill.mid{color:#0a0907;background:var(--warn);border-color:var(--warn)}
+nav{display:flex;gap:2px;padding:0 10px;background:#0a0907;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;color:var(--dim);padding:10px 14px;cursor:pointer;font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--text);border-bottom-color:var(--acc)}
+nav .n{background:var(--crit);color:#fff;border-radius:8px;padding:0 6px;font-size:11px;margin-left:4px}
+main{padding:14px;max-width:1200px;margin:auto}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px}.kv div{overflow-wrap:anywhere}.kv div:nth-child(odd){color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+button.b,.b{background:#3d331a;color:var(--text);border:1px solid #6b5a2a;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}
+button.b:hover{background:#54461f}button.b.red{background:#4a2020;border-color:#7a3030}
+input,select,textarea{background:#0e0d0a;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--acc)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.dim{color:var(--dim)}.warn{color:var(--warn)}.crit{color:var(--crit)}.ok{color:var(--good)}
+.alert{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:6px}
+.alert.lvl-critical{border-left:4px solid var(--crit)}.alert.lvl-warning{border-left:4px solid var(--warn)}.alert.lvl-info{border-left:4px solid var(--info)}
+input[type=file]{max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.seg button{background:#0e0d0a;color:var(--dim);border:0;padding:6px 12px;cursor:pointer}.seg button.on{background:#3d331a;color:var(--text)}
+.frm{display:grid;grid-template-columns:minmax(150px,190px) minmax(0,420px);gap:6px 10px;align-items:center;margin:8px 0}
+details{margin:6px 0}
+#map{height:62vh;border-radius:8px;border:1px solid var(--line);background:#0e0d0a}
+.chatlog{height:52vh;overflow-y:auto;background:#0e0d0a;border:1px solid var(--line);border-radius:8px;padding:8px}
+.msg{white-space:pre-wrap;margin:4px 0;padding:6px 10px;border-radius:8px;max-width:80%;background:#2a261c}
+.msg.out{margin-left:auto;background:#4a3d1c}.msg .h{font-size:11px;color:var(--dim)}
+.msg .h a{color:var(--acc)}.msg .del{float:right;margin-left:8px;color:var(--dim);cursor:pointer;text-decoration:none}.msg .del:hover{color:var(--crit)}
+pre{white-space:pre-wrap;background:#0e0d0a;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;max-height:60vh;overflow:auto}
+.cfg{display:grid;grid-template-columns:minmax(160px,220px) 1fr;gap:4px 10px;align-items:center}
+.cfg h4{grid-column:1/3;margin:14px 0 2px;color:var(--acc);font-size:13px}
+.toast{position:fixed;bottom:16px;right:16px;background:#3d331a;border:1px solid var(--acc);padding:9px 14px;border-radius:6px;display:none;max-width:80vw;z-index:9999}
+.toast.err{background:#4a2020;border-color:var(--crit)}
+#login{max-width:340px;margin:12vh auto;text-align:center}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#3a3426}.tag.new{background:var(--warn);color:#111}
+.wide{grid-column:span 2}@media(max-width:760px){.wide{grid-column:auto}}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<div id="login" style="display:none" class="card">
+  <h2>Plunder<b style="color:var(--acc)">TAK</b></h2><p class="dim">Plunder Bug web console</p>
+  <form onsubmit="login(event)"><input type="password" id="pw" placeholder="Password" autofocus style="width:100%"><br><br>
+  <button class="b" style="width:100%">Sign in</button></form>
+  <p class="dim" style="font-size:12px">First password: shown in the PlunderTAK window when it first started, and in data/web-password.txt</p>
+</div>
+<div id="app" style="display:none">
+<header>
+  <h1>Plunder<b>TAK</b></h1><span class="ed" id="ed">Hak5 Plunder Bug</span>
+  <span class="pill" id="p-tak">TAK</span><span class="pill" id="p-bug">Bug</span><span class="pill" id="p-tap">Tap</span><span class="pill" id="p-loc">Location</span>
+  <span style="flex:1"></span><span class="dim" id="h-cs"></span>
+  <button class="b" onclick="logout()">Sign out</button>
+</header>
+<nav id="nav"></nav>
+<main>
+<section id="t-status">
+  <div class="grid">
+    <div class="card"><h3>Plunder Bug</h3><div class="kv" id="k-bug"></div>
+      <div class="row"><button class="b" id="b-mute" onclick="muteBtn()">Mute</button><button class="b" id="b-scan" onclick="act('scan')">Active scan now</button></div>
+      <p class="dim" style="font-size:12px">Muted (quiet) = this computer sends nothing on the tapped wire, it only listens. An active scan unmutes the bug while it runs, then mutes it again.</p></div>
+    <div class="card"><h3>TAK Server</h3><div class="kv" id="k-tak"></div>
+      <div class="row"><button class="b" onclick="act('reconnect')">Reconnect</button><button class="b" onclick="act('send_sa')">Send position now</button></div></div>
+    <div class="card"><h3>Tapped network</h3><div class="kv" id="k-net"></div></div>
+    <div class="card"><h3>Location</h3><div class="kv" id="k-loc"></div></div>
+    <div class="card"><h3>This computer</h3><div class="kv" id="k-pc"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>What TAK sees (marker remarks)</h3><pre id="remarks"></pre></div>
+</section>
+<section id="t-map">
+  <div class="row"><select id="mp-src" onchange="setCfg({MAP_SOURCE:this.value});mapSource(this.value)"></select>
+    <label class="dim">Save to zoom</label><select id="mp-z"><option>13</option><option>14</option><option selected>15</option><option>16</option></select>
+    <button class="b" onclick="saveArea()">Save this area offline</button><button class="b" onclick="act('tiles_stop')">Stop</button>
+    <button class="b red" onclick="if(confirm('Delete every saved map tile?'))act('tiles_clear')">Clear saved maps</button><span class="dim" id="mp-st"></span></div>
+  <div id="map"></div>
+  <p class="dim" id="mapnote">Click the map to place PlunderTAK there (manual location). Map tiles are kept in the data folder, so places you have viewed or saved work without internet. USGS maps cover the US.</p>
+  <div class="card"><h3>Contacts (range and bearing from PlunderTAK)</h3><table id="tb-contacts"></table></div>
+</section>
+<section id="t-chat">
+  <div class="chatlog" id="chatlog"></div>
+  <form class="row" onsubmit="sendChat(event)">
+    <select id="chat-to"><option value="">All Chat Rooms</option></select>
+    <input id="chat-text" style="flex:1;min-width:200px" placeholder="Message" maxlength="1000">
+    <button class="b">Send</button>
+    <button type="button" class="b red" onclick="if(confirm('Clear the whole chat?'))act('chat_clear')">Clear chat</button>
+  </form>
+  <p class="dim">Click a name or <b>Reply</b> to answer that person directly, and &times; to delete a message. Anyone who has messaged PlunderTAK stays in the list. Others can direct-message it: <b>status</b>, <b>where</b>, <b>alerts</b>, <b>scan</b> (when active scans are allowed), <b>help</b>.</p>
+</section>
+<section id="t-alerts">
+  <div class="card" style="margin-bottom:12px"><h3>Alert settings</h3>
+    <div class="row" id="al-kinds"></div>
+    <div class="frm"><label>Map marker from</label><select id="al-marker"><option value="info">info</option><option value="warning">warning</option><option value="critical">critical</option></select>
+      <label>Chat line from</label><select id="al-chat"><option value="info">info</option><option value="warning">warning</option><option value="critical">critical</option></select>
+      <label>Send alerts to</label><select id="al-to"><option value="">All Chat Rooms</option></select>
+      <label>Quiet hours</label><div class="row" style="margin:0"><input id="al-quiet" placeholder="e.g. 22-06 (blank = off)" size="16"><label><input type="checkbox" id="al-qcrit"> critical alerts still go out</label></div>
+      <label>MAC addresses on TAK</label><select id="al-idmac"><option value="show">show</option><option value="partial">partial (first half)</option><option value="hide">hide</option></select></div>
+    <p class="dim">In quiet hours alerts are still logged and marked on the map, but there are no chat lines. Chat lines look like <b>[PLUNDER-1] CRITICAL Rogue DHCP server 10.0.0.9 - ...</b></p>
+    <div class="row"><button class="b" onclick="saveAlertCfg()">Save alert settings</button><span class="dim" id="al-qnow"></span></div></div>
+  <div class="row"><button class="b" onclick="act('test_alert')">Send test alert</button><button class="b red" onclick="if(confirm('Clear the alert list?'))act('clear_alerts')">Clear list</button></div>
+  <div id="alertlist"></div>
+</section>
+<section id="t-network">
+  <div class="grid"><div class="card"><h3>Watch</h3><div class="kv" id="k-watch"></div>
+    <div class="row"><button class="b" id="b-scan2" onclick="act('scan')">Active scan now</button>
+    <button class="b" onclick="if(confirm('Mark every device seen as known (update the baseline)?'))act('accept')">Accept all as known</button>
+    <button class="b" onclick="if(confirm('Forget this network\'s baseline and learn its devices again?'))act('relearn')">Learn again</button></div></div>
+    <div class="card"><h3>Switch port (LLDP / CDP)</h3><div class="kv" id="k-switch"></div>
+      <div class="row"><button class="b" onclick="act('forget_switch')">Forget</button></div></div>
+    <div class="card"><h3>Site survey data package</h3><p class="dim">Device list, baseline, switch port, alerts and a summary, as a TAK data package with a survey marker at PlunderTAK.</p>
+      <div class="row"><select id="sv-to"><option value="">Send to everyone</option><option value="upload">Upload to the server only</option></select><button class="b" onclick="act('send_survey',{to:$('sv-to').value})">Send to TAK</button><a class="b" href="/api/survey" style="text-decoration:none">Download</a></div></div></div>
+  <p class="dim">Everything here is heard passively on the tapped wire: addresses from ARP and DHCP, host names from DHCP. Name devices so alerts use the name. <b>Watch</b> a device (camera, NVR, door controller) to get a <b>Device missing</b> alert when it goes silent.</p>
+  <div class="card" style="margin-top:12px"><h3>Devices on the tapped network</h3><table id="tb-hosts"></table></div>
+</section>
+<section id="t-settings">
+  <div class="row"><button class="b" onclick="saveCfg()">Save settings</button><span class="dim">Secrets show blank; leave them blank to keep them.</span></div>
+  <div class="card"><div class="cfg" id="cfgform"></div></div>
+  <div class="row"><button class="b" onclick="saveCfg()">Save settings</button></div>
+</section>
+<section id="t-setup">
+  <div class="grid">
+    <div class="card" style="grid-column:1/-1"><h3>1. TAK Server connection</h3>
+      <div class="seg" id="seg"><button class="on" onclick="pane('cp',this)">Connection package</button><button onclick="pane('cr',this)">Certificates</button><button onclick="pane('en',this)">Enroll</button></div>
+      <div id="p-cp" class="pane">
+        <p>The <b>.zip</b> data package from your TAK Server admin. Server, port, protocol and both certificates come from it, with the passwords stored inside it.</p>
+        <div class="row"><input type="file" id="cp-file" accept=".zip"></div>
+        <details><summary class="dim">Package asks for passwords?</summary>
+          <div class="frm"><label>Client certificate password</label><input type="password" id="cp-cpw" placeholder="blank = from the package" autocomplete="off">
+          <label>Truststore password</label><input type="password" id="cp-tpw" placeholder="blank = from the package" autocomplete="off"></div></details>
+        <div class="row"><button class="b" onclick="importPkg()">Import and connect</button></div>
+      </div>
+      <div id="p-cr" class="pane" style="display:none">
+        <p>Same as ATAK's <i>Add Server</i>: the server, then the <b>client certificate</b> and the <b>truststore</b>, each with its own password.</p>
+        <div class="frm">
+          <label>Server address</label><input id="cr-host" placeholder="takserver.example.com">
+          <label>Port / protocol</label><div class="row" style="margin:0"><input id="cr-port" size="6" placeholder="8089"><select id="cr-proto"><option value="tls">SSL/TLS</option><option value="tcp">TCP</option><option value="udp">UDP</option></select></div>
+          <label>Client certificate</label><input type="file" id="cr-client" accept=".p12,.pfx,.pem">
+          <label>Client password</label><input type="password" id="cr-cpw" placeholder="default atakatak" autocomplete="off">
+          <label>Truststore (CA)</label><input type="file" id="cr-trust" accept=".p12,.pfx,.pem">
+          <label>Truststore password</label><input type="password" id="cr-tpw" placeholder="default atakatak" autocomplete="off">
+        </div>
+        <div class="row"><button class="b" onclick="saveCerts()">Save and connect</button><span class="dim">Leave a file empty to keep the one already loaded.</span></div>
+      </div>
+      <div id="p-en" class="pane" style="display:none">
+        <p>Get a certificate from the TAK Server with your TAK username and password (certificate enrollment, port 8446 by default). Uses the server address from Settings or the Certificates tab.</p>
+        <div class="frm"><label>Server address</label><input id="en-host" placeholder="takserver.example.com">
+          <label>Username</label><input id="en-u" autocomplete="off"><label>Password</label><input id="en-p" type="password" autocomplete="new-password"></div>
+        <div class="row"><button class="b" onclick="enroll()">Enroll and connect</button></div>
+      </div>
+      <div class="kv" id="k-certs" style="margin-top:10px"></div>
+      <div class="row"><button class="b" onclick="diag()">Test connection</button><button class="b" onclick="act('reconnect')">Reconnect</button><button class="b" onclick="if(confirm('Put back the certificates that were loaded before the last import or enrollment?'))act('restore_certs')">Restore previous certificates</button></div>
+      <pre id="diag" style="display:none"></pre>
+    </div>
+    <div class="card wide"><h3>2. Location</h3>
+      <div class="frm"><label>Primary source</label><select id="loc-mode"><option value="auto">Auto (in the order below)</option><option value="gps">This computer's GPS</option><option value="atak">My phone (ATAK)</option><option value="site">Saved site</option><option value="manual">Manual</option><option value="ip">Network (public IP)</option></select>
+        <label>GPS source</label><select id="gps-src"><option value="auto">Auto</option><option value="windows">Windows location</option><option value="gpsd">gpsd</option><option value="serial">Serial NMEA GPS</option><option value="off">Off</option></select>
+        <label>Serial GPS port</label><input id="gps-dev" placeholder="auto, COM3, /dev/ttyACM0">
+        <label>My ATAK callsign</label><input id="loc-atak" placeholder="from the TAK Server"></div>
+      <div class="row"><button class="b" onclick="saveLoc()">Save location settings</button></div>
+      <p class="dim">Auto order: this computer's GPS (Windows location, gpsd, or a serial NMEA GPS), my phone (ATAK), saved site, manual, network. A primary source goes first and the rest stay as fallback. GPS and phone positions count while they are fresh.</p>
+      <div class="row"><input id="lat" placeholder="Latitude" size="11"><input id="lon" placeholder="Longitude" size="11"><input id="site" placeholder="Save as site (optional)" size="16"><button class="b" onclick="setPos()">Set manual</button></div>
+      <table id="tb-sites"></table></div>
+    <div class="card"><h3>3. Web console</h3>
+      <div class="row"><input type="password" id="newpw" placeholder="New web password (8+)" autocomplete="new-password"><button class="b" onclick="setPw()">Change password</button></div>
+      <h3 style="margin-top:12px">Setup check</h3><div class="kv" id="k-check"></div></div>
+    <div class="card"><h3>4. On the TAK map</h3>
+      <div class="frm" style="grid-template-columns:minmax(0,1fr);gap:4px"><label>Marker type</label><select id="mk-type" onchange="mkShow()"><option value="a-f-G-E-S">Sensor (a-f-G-E-S)</option><option value="a-f-G-I">Facility (a-f-G-I), a building or site</option><option value="a-f-G-U-C">Team member (a-f-G-U-C), a dot in a team color</option><option value="custom">Custom CoT type</option></select>
+        <label id="mk-cl">Custom CoT type</label><input id="mk-custom" placeholder="a-f-G-E-S-..." autocomplete="off">
+        <label>Team color</label><select id="mk-team"></select></div>
+      <div class="row"><button class="b" onclick="saveMarker()">Save marker</button></div>
+      <p class="dim">How TAK shows PlunderTAK. Alert markers keep their own red / yellow / green. The team color shows on team member markers.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>Log</h3><div class="row"><button class="b" onclick="loadLog()">Refresh</button></div><pre id="log"></pre></div>
+</section>
+</main>
+<footer>PlunderTAK <span id="ver"></span> &middot; SECT0101 &middot; Use only on networks you own or are authorized to monitor.</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const TABS=[["status","Status"],["map","Map"],["chat","Chat"],["alerts","Alerts"],["network","Network"],["settings","Settings"],["setup","Setup"]];
+let ST=null,tab=localStorageGet("pt_tab")||"status",map=null,layers=null,chatSig="",cfgLoaded=false,seenAlerts=+(localStorageGet("pt_seen")||0);
+function localStorageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function localStorageSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m,err){const t=$("toast");t.textContent=m;t.className="toast"+(err?" err":"");t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4500)}
+async function api(path,opt={}){opt.headers=Object.assign({"X-PT":"1"},opt.headers||{});opt.credentials="same-origin";
+  const r=await fetch(path,opt);if(r.status==401){showLogin();throw new Error("sign in")}
+  const ct=r.headers.get("content-type")||"";const d=ct.includes("json")?await r.json():await r.text();
+  if(!r.ok)throw new Error(d.error||r.statusText);return d}
+function showLogin(){$("app").style.display="none";$("login").style.display="block"}
+async function login(e){e.preventDefault();try{await api("/api/login",{method:"POST",body:JSON.stringify({password:$("pw").value})});$("pw").value="";$("login").style.display="none";$("app").style.display="block";await refresh();go(tab)}catch(x){toast(x.message,1)}}
+async function logout(){try{await api("/api/logout",{method:"POST"})}catch(e){}showLogin()}
+async function act(a,extra={}){try{const d=await api("/api/action",{method:"POST",body:JSON.stringify(Object.assign({action:a},extra))});if(a!="chat_read")toast(d.msg||"done");refresh()}catch(e){toast(e.message,1)}}
+async function setCfg(o){try{const d=await api("/api/cfg",{method:"POST",body:JSON.stringify(o)});toast(d.msg);cfgLoaded=false;refresh()}catch(e){toast(e.message,1)}}
+function nav(){$("nav").innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="go('${k}')">${l}${k=="alerts"?'<span class="n" id="n-al" style="display:none"></span>':k=="chat"?'<span class="n" id="n-ch" style="display:none"></span>':""}</button>`).join("");
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id=="t-"+tab))}
+function syncChecks(){api("/api/cfg").then(c=>{const g=k=>(c.find(r=>r.key==k)||{}).value;const hst=g("TAK_HOST")||"";if(!/example\.com$/.test(hst)){$("cr-host").value=hst;$("en-host").value=hst}$("cr-port").value=g("TAK_PORT")||"";$("cr-proto").value=g("TAK_PROTO")||"tls";$("gps-src").value=g("GPS_SOURCE")||"auto";$("gps-dev").value=g("GPS_DEVICE")||"auto";$("loc-mode").value=g("LOC_MODE")||"auto";$("loc-atak").value=g("MY_ATAK")||"";
+  const ct=g("COT_TYPE")||"a-f-G-E-S",std=["a-f-G-E-S","a-f-G-I","a-f-G-U-C"].includes(ct);$("mk-type").value=std?ct:"custom";$("mk-custom").value=std?"":ct;
+  const tc=$("mk-team");tc.innerHTML=((ST&&ST.team_colors)||[]).map(n=>`<option>${esc(n)}</option>`).join("");const tk=v=>(v||"").replace(/[\s_-]+/g,"").toLowerCase(),tn=((ST&&ST.team_colors)||[]).find(n=>tk(n)==tk(g("TEAM")));tc.value=tn||"Cyan";mkShow()}).catch(()=>{})}
+function mkShow(){const c=$("mk-type").value=="custom";$("mk-cl").style.display=$("mk-custom").style.display=c?"":"none"}
+function saveMarker(){const t=$("mk-type").value;setCfg({COT_TYPE:t=="custom"?$("mk-custom").value.trim():t,TEAM:$("mk-team").value})}
+function saveLoc(){setCfg({LOC_MODE:$("loc-mode").value,MY_ATAK:$("loc-atak").value.trim(),GPS_SOURCE:$("gps-src").value,GPS_DEVICE:$("gps-dev").value.trim()||"auto"})}
+function go(k){tab=k;if(k=="setup")syncChecks();if(k=="chat")act("chat_read");if(k=="alerts"&&ST)loadAlertCfg();localStorageSet("pt_tab",k);nav();if(k=="map")setTimeout(initMap,50);if(k=="settings")loadCfg();if(k=="setup")loadLog();if(k=="alerts"&&ST&&ST.alerts.length){seenAlerts=ST.alerts[0].time;localStorageSet("pt_seen",seenAlerts)}render()}
+const ago=s=>{s=Math.max(0,Math.round(s));return s<90?s+"s":s<5400?Math.round(s/60)+"m":s<172800?Math.floor(s/3600)+"h"+String(Math.floor(s%3600/60)).padStart(2,"0"):Math.floor(s/86400)+"d"};
+const tm=t=>new Date(t*1000).toLocaleString();
+const kv=(id,rows)=>$(id).innerHTML=rows.filter(r=>r).map(([k,v])=>`<div>${esc(k)}</div><div>${v}</div>`).join("");
+function pill(id,cls,txt){const p=$(id);p.className="pill "+cls;p.textContent=txt}
+const yes=(v,a,b)=>v?`<span class="ok">${a}</span>`:`<span class="warn">${b}</span>`;
+function muteBtn(){if(!ST)return;const m=ST.want_muted;if(m&&!confirm("Unmute the bug? This computer will then be able to send on the tapped wire (it becomes a normal network adapter)."))return;act("mute",{on:!m})}
+function render(){if(!ST)return;const s=ST,st=s.status||{},t=s.tak,p=s.pos,b=s.bug||{},tp=s.tap||{},n=s.net||{},sw=s.switch||{},sc=s.scan||{};
+  $("ver").textContent=s.version;$("h-cs").textContent=s.callsign;
+  pill("p-tak",t.state=="connected"?"ok":t.state=="connecting"?"mid":"bad","TAK "+t.state);
+  pill("p-bug",b.state!="found"?"bad":b.muted===true?"ok":"mid",b.state!="found"?"Bug not found":b.muted===true?"Bug muted":b.muted===false?"Bug UNMUTED":"Bug mute ?");
+  const quiet=tp.capture&&tp.last?s.now-tp.last:null;
+  pill("p-tap",!tp.capture?"bad":quiet==null||quiet>120?"mid":"ok",!tp.capture?"Not listening":quiet==null?"Tap: no frames yet":"Tap "+(tp.rate||0)+"/s");
+  pill("p-loc",p.lat==null?"bad":p.ce>1000?"mid":"ok","Loc: "+p.src);
+  const na=s.alerts.filter(a=>a.time>seenAlerts&&a.level!="info").length,nn=$("n-al");if(nn){nn.textContent=na;nn.style.display=na?"inline":"none"}
+  const nc=$("n-ch");if(nc){nc.textContent=s.unread;nc.style.display=s.unread&&tab!="chat"?"inline":"none"}
+  ["b-scan","b-scan2"].forEach(id=>{const e=$(id);if(e){e.disabled=!sc.allowed||sc.running||b.state!="found";e.title=b.state!="found"?"The Plunder Bug is not found":sc.allowed?"":"Turn on ACTIVE_SCAN in Settings";e.textContent=sc.running?"Scanning...":"Active scan now"}});
+  const mb=$("b-mute");if(mb)mb.textContent=s.want_muted?"Unmute":"Mute";
+  if(tab=="status"){kv("k-bug",[["Adapter",b.state=="found"?esc(b.iface+" "+(b.desc||"")):`<span class="crit">${esc(b.error||"not found")}</span>`],b.state!="found"&&(b.adapters||[]).length?["Adapters seen",'<span class="dim">'+esc(b.adapters.join(", "))+"</span>"]:null,b.mac?["MAC",esc(b.mac)]:null,
+      ["Mode",b.state!="found"?"-":b.muted===true?'<span class="ok">muted (quiet)</span>':b.muted===false?'<span class="warn">UNMUTED (active)</span>':'<span class="warn">cannot tell</span>'],
+      b.error&&b.state=="found"?["Mute error",`<span class="crit">${esc(b.error)}</span>`]:null,
+      ["Listening",tp.capture?'<span class="ok">'+esc(tp.capture)+"</span>":`<span class="warn">${esc(tp.error||"no")}</span>`],
+      ["Frames",(tp.frames||0)+(tp.last?", last "+ago(s.now-tp.last)+" ago":"")+(tp.rate?" ("+tp.rate+"/s)":"")],
+      tp.leaks?["Sent while muted",`<span class="warn">${tp.leaks} frames - see Alerts</span>`]:null,
+      sc.last||sc.running?["Active scan",esc(sc.running?sc.result:("last "+ago(s.now-sc.last)+" ago: "+sc.result))]:["Active scan",sc.allowed?"allowed, not run yet":'<span class="dim">off (ACTIVE_SCAN)</span>']]);
+    kv("k-tak",[["Server",esc(t.host+":"+t.port+" ("+t.proto+")")],["State",`<span class="${t.state=="connected"?"ok":"warn"}">${esc(t.state)}</span> for ${ago(s.now-t.since)}`],t.error?["Error",`<span class="crit">${esc(t.error)}</span>`]:null,["Sent / received",t.tx+" / "+t.rx],s.cert&&s.cert.days!=null?["Certificate expires",`<span class="${s.cert.days<0?"crit":s.cert.days<=30?"warn":"ok"}">${new Date(s.cert.expires*1000).toLocaleDateString()} (${s.cert.days<0?"EXPIRED":s.cert.days+" days"})</span>`]:null,["Queued",t.queued],["Callsign",esc(s.callsign)],["UID",esc(s.uid)]]);
+    kv("k-net",[["Subnet",esc(n.subnet?(n.subnet+" ("+(n.subnet_src||"")+")"):"learning")],["Gateway",esc((n.router||"?")+" "+(n.gateway_mac||""))],["DHCP servers",esc(n.dhcp||"none heard yet")],["Devices",s.hosts.length+" heard, "+(n.new||0)+" new"],["Baseline",n.learning?'<span class="warn">learning, '+ago(n.learn_until-s.now)+" left"+(n.learn_paused?" (paused: nothing heard on the tap)":"")+"</span>":n.baseline?n.baseline_count+" known devices":"none"],["Switch",sw.name?esc(sw.name+" port "+(sw.port||"?")+(sw.vlan?" VLAN "+sw.vlan:"")):'<span class="dim">no LLDP / CDP heard</span>']]);
+    kv("k-loc",[["Source",esc(p.src)],["Position",p.lat==null?"unknown":p.lat.toFixed(6)+", "+p.lon.toFixed(6)],["Accuracy",p.ce>=9999999?"?":"+/- "+Math.round(p.ce)+" m"],["GPS",esc(s.gps.device?(s.gps.device+(s.gps.fix?" fix"+(s.gps.sats?", "+s.gps.sats+" sats":""):" no fix")):(s.gps.source=="off"?"off":"none"))],s.gps.error&&!s.gps.fix?["GPS note",esc(s.gps.error)]:null]);
+    kv("k-pc",[["Computer",esc(st.host+" ("+st.os+")")],["Rights",st.admin?'<span class="ok">'+(st.os=="Windows"?"administrator":"root")+"</span>":'<span class="crit">not '+(st.os=="Windows"?"administrator":"root")+" - cannot mute or listen</span>"],["PlunderTAK up",ago(s.uptime)],["Public IP",esc((st.public_ip||"?")+" "+(st.isp||""))],["Python",esc(st.python)],st.pcap?["Capture library",esc(st.pcap)]:null]);
+    $("remarks").textContent=s.status_text}
+  if(tab=="map"){const t2=s.tiles||{},sel=$("mp-src");if(!sel.options.length){sel.innerHTML=Object.entries(t2.sources||{}).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");sel.value=t2.source}
+    const j=t2.job;$("mp-st").textContent=(j&&j.running?`Saving ${j.done}/${j.total} tiles... `:j?`Last save: ${j.saved} new, ${j.failed} failed${j.error?" - "+j.error:""}. `:"")+`Saved maps: ${t2.mb} of ${t2.limit_mb} MB`+(t2.root&&t2.root.indexOf("/usb")>=0?" (USB)":"");drawMap();$("tb-contacts").innerHTML="<tr><th>Callsign</th><th>Team</th><th>Range</th><th>Bearing</th><th>Seen</th><th>Via</th></tr>"+s.contacts.map(c=>`<tr><td>${esc(c.callsign)}</td><td>${esc(c.team)}</td><td>${c.dist==null?"":c.dist<1000?c.dist+" m":(c.dist/1000).toFixed(1)+" km"}</td><td>${c.brg==null?"":c.brg+"&deg;"}</td><td>${ago(c.age)} ago</td><td>${esc(c.source)}</td></tr>`).join("")}
+  if(tab=="chat"){const sig=s.chat.length+":"+(s.chat.length?s.chat[0].time+":"+s.chat[s.chat.length-1].time:"");if(sig!=chatSig){chatSig=sig;const l=$("chatlog");l.innerHTML=s.chat.map(m=>`<div class="msg ${m.dir}"><div class="h"><a href="#" class="del" title="Delete this message" onclick="delMsg(this.dataset.id,this.dataset.t);return false" data-id="${esc(m.id||"")}" data-t="${m.time}">&times;</a>${m.dir=="in"?`<a href="#" title="Direct message ${esc(m.from)}" onclick="replyTo(this.dataset.cs);return false" data-cs="${esc(m.from)}">${esc(m.from)}</a>`:esc(m.from)} &rarr; ${esc(m.room)} &middot; ${tm(m.time)}${m.dir=="out"&&m.sent===false?" &middot; queued":""}${m.dir=="in"?` &middot; <a href="#" onclick="replyTo(this.dataset.cs);return false" data-cs="${esc(m.from)}">Reply</a>`:""}</div>${esc(m.text)}</div>`).join("")||'<p class="dim">No messages yet.</p>';l.scrollTop=l.scrollHeight;if(s.unread)act("chat_read")}
+    dmList($("chat-to"),'<option value="">All Chat Rooms</option>')}
+  if(tab=="alerts"){dmList($("al-to"),'<option value="">All Chat Rooms</option>');$("al-qnow").textContent=s.quiet?"Quiet hours now":"";$("alertlist").innerHTML=s.alerts.map(a=>`<div class="alert lvl-${a.level}"><b>${esc(a.title)}</b> <span class="dim">${tm(a.time)} &middot; ${esc(a.kind)}</span><br>${esc(a.detail)}</div>`).join("")||'<p class="dim">No alerts.</p>'}
+  if(tab=="network"){kv("k-watch",[["Bug",esc((b.iface||"?")+" "+(b.muted===true?"muted":b.muted===false?"UNMUTED":""))],["Subnet",esc(n.subnet?(n.subnet+" ("+(n.subnet_src||"")+")"):"learning")],["Gateway",esc((n.router||"?")+" "+(n.gateway_mac||""))],["DNS",esc(n.dns||"")],["Devices",s.hosts.length+" heard, "+(n.new||0)+" new"],["Baseline",n.learning?'<span class="warn">learning, '+ago(n.learn_until-s.now)+" left"+(n.learn_paused?" (paused: nothing heard on the tap)":"")+"</span>":n.baseline?(n.baseline_count+" known devices"):"none yet"],["DHCP servers",esc(n.dhcp||"none heard yet")],["Active scan",esc(sc.running?sc.result:sc.last?ago(s.now-sc.last)+" ago: "+sc.result:(sc.allowed?"not run yet":"off (ACTIVE_SCAN in Settings)"))]]);
+    kv("k-switch",sw.name?[["Switch",esc(sw.name)],["Port",esc((sw.port||"?")+(sw.port_desc&&sw.port_desc!=sw.port?" ("+sw.port_desc+")":""))],sw.vlan?["VLAN",esc(sw.vlan)]:null,sw.mgmt?["Management",esc(sw.mgmt)]:null,["Heard",esc(sw.proto)+" "+(sw.time?ago(s.now-sw.time)+" ago":"")+(sw.stale?" (before restart)":"")],sw.desc?["Description",esc(sw.desc)]:null]:[["Switch",'<span class="dim">no LLDP or CDP heard yet (unmanaged switches send none)</span>']]);
+    const tb=$("tb-hosts"),sig=JSON.stringify(s.hosts.map(h=>[h.mac,h.ip,h.known,h.name,h.label,h.watch,h.missing,h.ports,Math.round((s.now-h.last)/60)]));
+    if(tb._sig!=sig&&!tb.contains(document.activeElement)){tb._sig=sig;tb.innerHTML="<tr><th>IP</th><th>Label</th><th>Watch</th><th>MAC</th><th>DHCP name / class</th><th></th><th>Frames</th><th>Last heard</th></tr>"+s.hosts.map(h=>`<tr><td>${esc(h.ip)}${h.ips&&h.ips.length>1?'<br><span class="dim">'+esc(h.ips.filter(i=>i!=h.ip).join(", "))+"</span>":""}</td><td><input value="${esc(h.label)}" placeholder="name" size="14" onchange="act('set_device',{mac:'${h.mac}',name:this.value})"></td><td><input type="checkbox" ${h.watch?"checked":""} onchange="act('set_device',{mac:'${h.mac}',watch:this.checked})"></td><td>${esc(h.mac)}${h.vlan!=null?' <span class="dim">VLAN '+esc(h.vlan)+"</span>":""}</td><td>${esc(h.name)}${h.vendor?' <span class="dim">'+esc(h.vendor)+"</span>":""}${h.maker?'<br><span class="dim">'+esc(h.maker)+"</span>":""}${h.ports&&h.ports.length?'<br><span class="dim">open: '+esc(h.ports.join(" "))+"</span>":""}</td><td>${h.missing?'<span class="tag" style="background:var(--crit);color:#fff">MISSING</span>':h.known?'<span class="tag">known</span>':'<span class="tag new">NEW</span>'}</td><td>${h.frames}</td><td>${ago(s.now-h.last)} ago</td></tr>`).join("")}
+    const sv=$("sv-to"),names=[...new Set(s.contacts.filter(c=>c.type.startsWith("a-f-G-U")).map(c=>c.callsign))].sort();if(sv._n!=names.join("|")){const cur=sv.value;sv._n=names.join("|");sv.innerHTML='<option value="">Send to everyone</option><option value="upload">Upload to the server only</option>'+names.map(n=>`<option>${esc(n)}</option>`).join("");sv.value=cur}}
+  if(tab=="setup"){kv("k-certs",[["Server",esc(t.host+":"+t.port+" ("+t.proto+")")],["Client certificate",s.certs["client.pem"]?'<span class="ok">loaded</span>':'<span class="warn">not loaded</span>'],s.cert&&s.cert.days!=null?["Certificate expires",`<span class="${s.cert.days<0?"crit":s.cert.days<=30?"warn":"ok"}">${new Date(s.cert.expires*1000).toLocaleDateString()} (${s.cert.days<0?"EXPIRED":s.cert.days+" days"})</span>`]:null,["Truststore",s.certs["ca.pem"]?'<span class="ok">loaded</span>':'<span class="dim">not loaded (server not verified)</span>'],st.dns?["DNS lookup",esc(st.dns)]:null,["Status",t.state=="connected"?'<span class="ok">connected</span>':`<span class="warn">${esc(t.state)} ${esc(t.error)}</span>`]]);
+    const tl=st.tools||{},w=st.os=="Windows",m=st.os=="macOS";kv("k-check",[["TAK",t.state=="connected"?'<span class="ok">connected</span>':`<span class="warn">${esc(t.state)} ${esc(t.error)}</span>`],["Rights",yes(st.admin,w?"administrator":"root",w?"not administrator - start PlunderTAK.cmd":"not root - start plundertak.sh")],["Plunder Bug",yes(b.state=="found",esc(b.iface+" "+b.mac),esc(b.error||"not found"))],["Mute",yes(b.muted===true,"muted ("+(w?"IPv4/IPv6 unbound":m?"networksetup":"iptables")+")",b.muted===false?"unmuted":"not muted - "+esc(b.error||"?"))],["Capture",yes(tp.capture,esc(tp.capture),esc(tp.error||"not listening")+(w?' - <a href="https://npcap.com" target="_blank">Npcap</a>':""))],
+      w?null:["iptables",m?'<span class="dim">not used on macOS</span>':yes(tl.iptables,"yes","missing - sudo apt install iptables")],["nmap",tl.nmap?'<span class="ok">yes</span>':'<span class="dim">no - active scans use an ARP sweep</span>'],["openssl",tl.openssl?'<span class="ok">yes</span>':'<span class="dim">no - not needed (built in)</span>'],["Web console",esc(location.host)]]);
+    $("tb-sites").innerHTML=s.sites.length?"<tr><th>Site</th><th>Lat</th><th>Lon</th><th></th></tr>"+s.sites.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.lat.toFixed(5)}</td><td>${x.lon.toFixed(5)}</td><td><button class="b" onclick="setCfg({SITE:'${esc(x.name).replace(/'/g,"")}',LOC_MODE:'site'})">Use</button></td></tr>`).join(""):""}
+}
+function initMap(){if(map||!window.L){if(!window.L){const sc=document.createElement("script");sc.src="/static/leaflet.js";sc.onload=initMap;sc.onerror=()=>$("mapnote").textContent="Map library could not load - the contact table below still works.";document.head.appendChild(sc);const ln=document.createElement("link");ln.rel="stylesheet";ln.href="/static/leaflet.css";document.head.appendChild(ln)}return}
+  map=L.map("map");mapSource((ST&&ST.tiles&&ST.tiles.source)||"usgs_topo");
+  layers=L.layerGroup().addTo(map);const p=ST&&ST.pos;map.setView(p&&p.lat!=null?[p.lat,p.lon]:[20,0],p&&p.lat!=null?16:2);
+  map.on("click",e=>{if(confirm("Place PlunderTAK at "+e.latlng.lat.toFixed(6)+", "+e.latlng.lng.toFixed(6)+"? (manual location)"))act("set_pos",{lat:e.latlng.lat,lon:e.latlng.lng})});drawMap()}
+function dot(c){return L.divIcon({className:"",html:`<div style="width:14px;height:14px;border-radius:50%;background:${c};border:2px solid #000"></div>`,iconSize:[14,14],iconAnchor:[7,7]})}
+function drawMap(){if(!map||!ST)return;layers.clearLayers();const p=ST.pos;
+  if(p.lat!=null){L.marker([p.lat,p.lon],{icon:dot("#6fcf4a")}).bindTooltip(ST.callsign+"",{permanent:true,direction:"right"}).addTo(layers);if(p.ce<5000)L.circle([p.lat,p.lon],{radius:p.ce,color:"#6fcf4a",weight:1,fillOpacity:.05}).addTo(layers)}
+  ST.contacts.forEach(c=>{const col=c.type.startsWith("a-h")?"#ff5c5c":c.type.startsWith("a-u")?"#f2b631":c.type.startsWith("a-n")?"#7de07d":"#4fb3ff";L.marker([c.lat,c.lon],{icon:dot(col)}).bindTooltip(esc(c.callsign)).addTo(layers)})}
+function dmList(sel,head){const cur=sel.value||sel.dataset.want||"",names=(ST.dm_targets||[]).slice();if(cur&&!names.includes(cur))names.push(cur);const sig=names.join("|");
+  if(sel._n!=sig){sel._n=sig;sel.innerHTML=head+names.map(n=>`<option>${esc(n)}</option>`).join("");sel.value=cur}}
+function replyTo(cs){const sel=$("chat-to");if(![...sel.options].some(o=>o.value==cs)){const o=document.createElement("option");o.textContent=cs;sel.appendChild(o)}sel.value=cs;$("chat-text").focus()}
+function delMsg(id,t){if(confirm("Delete this message?"))act("chat_delete",id?{id}:{time:+t})}
+async function sendChat(e){e.preventDefault();const t=$("chat-text").value.trim();if(!t)return;await act("chat",{text:t,to:$("chat-to").value});$("chat-text").value=""}
+async function loadCfg(){if(cfgLoaded)return;try{const c=await api("/api/cfg");cfgLoaded=true;$("cfgform").innerHTML=c.map(r=>r.section?`<h4>${esc(r.key.replace(/^#\s*/,""))}</h4>`:`<label for="c-${r.key}">${esc(r.key)}</label><input id="c-${r.key}" data-k="${r.key}" ${r.key=="UID"?"readonly title=\"Set once from the device\"":""} ${r.secret?'type="password" placeholder="'+(r.set?"(set - blank keeps it)":"")+'"':""} value="${esc(r.value)}">`).join("")}catch(e){toast(e.message,1)}}
+async function saveCfg(){const o={};document.querySelectorAll("#cfgform input").forEach(i=>{if(i.type=="password"&&i.value==="")return;o[i.dataset.k]=i.value});await setCfg(o)}
+function pane(k,btn){["cp","cr","en"].forEach(x=>$("p-"+x).style.display=x==k?"block":"none");document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b==btn))}
+async function sendFile(f,hdrs){const h=Object.assign({"X-Filename":f.name,"Content-Type":"application/octet-stream"},hdrs||{});for(const k in h)h[k]=encodeURIComponent(h[k]);return api("/api/upload",{method:"POST",headers:h,body:await f.arrayBuffer()})}
+async function importPkg(){const f=$("cp-file").files[0];if(!f)return toast("Choose the .zip first",1);const h={};if($("cp-cpw").value)h["X-Client-Password"]=$("cp-cpw").value;if($("cp-tpw").value)h["X-CA-Password"]=$("cp-tpw").value;
+  try{const d=await sendFile(f,h);toast(d.msg);$("cp-file").value="";$("cp-cpw").value="";$("cp-tpw").value="";refresh()}catch(e){toast(e.message,1)}}
+async function saveCerts(){try{const cfg={};if($("cr-host").value.trim())cfg.TAK_HOST=$("cr-host").value.trim();if($("cr-port").value.trim())cfg.TAK_PORT=$("cr-port").value.trim();cfg.TAK_PROTO=$("cr-proto").value;
+  for(const [id,kind,pw] of [["cr-client","client","cr-cpw"],["cr-trust","ca","cr-tpw"]]){const f=$(id).files[0];if(!f)continue;const h={"X-Cert-Kind":kind};if($(pw).value)h["X-Cert-Password"]=$(pw).value;await sendFile(f,h);$(id).value="";$(pw).value=""}
+  await api("/api/cfg",{method:"POST",body:JSON.stringify(cfg)});toast("Saved - connecting");cfgLoaded=false;refresh()}catch(e){toast(e.message,1)}}
+async function upload(id){const f=$(id).files[0];if(!f)return toast("Choose a file first",1);try{const d=await api("/api/upload",{method:"POST",headers:{"X-Filename":f.name,"Content-Type":"application/octet-stream"},body:await f.arrayBuffer()});toast(d.msg);$(id).value="";refresh()}catch(e){toast(e.message,1)}}
+function setPos(){act("set_pos",{lat:$("lat").value,lon:$("lon").value,site:$("site").value})}
+async function enroll(){if($("en-host").value.trim())await setCfg({TAK_HOST:$("en-host").value.trim()});toast("Enrolling - this can take up to a minute");await act("enroll",{user:$("en-u").value,password:$("en-p").value});$("en-p").value=""}
+function setPw(){act("set_password",{password:$("newpw").value});$("newpw").value=""}
+async function diag(){const d=$("diag");d.style.display="block";d.textContent="Testing...";try{const r=await api("/api/action",{method:"POST",body:JSON.stringify({action:"diagnose"})});d.textContent=r.msg}catch(e){d.textContent=e.message}}
+let tileLayer=null;
+function mapSource(src){if(!map)return;if(tileLayer)map.removeLayer(tileLayer);const osm=src=="osm";tileLayer=L.tileLayer("/tiles/"+src+"/{z}/{x}/{y}",{maxZoom:osm?19:16,attribution:osm?"&copy; OpenStreetMap contributors":"USGS The National Map"}).addTo(map)}
+function bnds(){const b=map.getBounds();return {s:b.getSouth(),w:b.getWest(),n:b.getNorth(),e:b.getEast()}}
+async function saveArea(){if(!map)return toast("Open the map first",1);const src=$("mp-src").value,zmax=+$("mp-z").value,zmin=Math.max(1,map.getZoom()-4);
+  try{const r=await api("/api/action",{method:"POST",body:JSON.stringify({action:"tiles_plan",src,bounds:bnds(),zmin,zmax})});if(!confirm("Save "+r.msg+" of this view (zoom "+zmin+"-"+zmax+")?"))return;act("tiles_download",{src,bounds:bnds(),zmin,zmax})}catch(e){toast(e.message,1)}}
+async function loadAlertCfg(){try{const c=await api("/api/cfg"),g=k=>(c.find(r=>r.key==k)||{}).value||"";const on=g("ALERTS_ON").split(",");
+  $("al-kinds").innerHTML=(ST.alert_kinds||[]).map(([k,l])=>`<label style="margin-right:12px"><input type="checkbox" class="al-k" value="${k}" ${on.includes(k)?"checked":""}> ${esc(l)}</label>`).join("");
+  $("al-marker").value=g("MARKER_MIN_LEVEL")||"warning";$("al-chat").value=g("CHAT_MIN_LEVEL")||"info";const at=$("al-to");at.dataset.want=g("ALERT_TO");at._n=null;dmList(at,'<option value="">All Chat Rooms</option>');at.value=g("ALERT_TO");$("al-quiet").value=g("QUIET_HOURS");$("al-qcrit").checked=g("QUIET_CRITICAL")!="0";$("al-idmac").value=g("ID_MAC")||"show"}catch(e){}}
+function saveAlertCfg(){setCfg({ALERTS_ON:[...document.querySelectorAll(".al-k:checked")].map(i=>i.value).join(","),MARKER_MIN_LEVEL:$("al-marker").value,CHAT_MIN_LEVEL:$("al-chat").value,ALERT_TO:$("al-to").value,QUIET_HOURS:$("al-quiet").value.trim(),QUIET_CRITICAL:$("al-qcrit").checked?"1":"0",ID_MAC:$("al-idmac").value})}
+async function loadLog(){try{$("log").textContent=await api("/api/log");$("log").scrollTop=1e9}catch(e){}}
+async function refresh(){try{ST=await api("/api/state");$("login").style.display="none";$("app").style.display="block";
+  render()}catch(e){}}
+(async()=>{nav();await refresh();if(ST)go(tab);else showLogin()})();
+setInterval(refresh,4000);
+</script>
+</body>
+</html>
