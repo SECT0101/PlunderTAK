@@ -12,6 +12,12 @@ Also see [BunnyTAK](https://github.com/SECT0101/BunnyTAK) for the Bash Bunny, [S
 
 ---
 
+## On the TAK map
+
+<p align="center"><img src="docs/atak-plunder.jpg" width="49%" alt="ATAK: PLUNDER-1 with gateway-MAC and new-device alert markers, and the alerts in GeoChat (demo data)"> <img src="docs/wintak-plunder.jpg" width="49%" alt="WinTAK: the same alert markers and the alerts in chat (demo data)"></p>
+
+ATAK (left) and WinTAK (right): the gateway MAC change, new device and switch port alerts as markers and in GeoChat. Real ATAK and WinTAK with demo data.
+
 ## Web console
 
 <p align="center"><img src="docs/web-status.jpg" width="49%" alt="PlunderTAK web console Status tab: the Plunder Bug muted, TAK connected, the tapped network and the switch port (demo data)"> <img src="docs/web-network.jpg" width="49%" alt="PlunderTAK web console Network tab: devices heard on the tap with DHCP host names, the switch port and a new device (demo data)"></p>
