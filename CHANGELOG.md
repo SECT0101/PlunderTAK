@@ -2,6 +2,12 @@
 
 PlunderTAK versions (the program in `PlunderTAK/`). Newest first.
 
+## 1.0.1
+- Phones: a "With a phone" section in the README with three ways to use PlunderTAK from Android and iPhone: the phone as the screen, a pocket Raspberry Pi Zero 2 W on the phone's hotspot (started over SSH, kept running with tmux), and rooted Android in Termux.
+- Rooted Android: runs in Termux (`pkg install tsu` adds sudo), finds the bug on the phone's USB-C port, and adds a `tc` drop filter to the mute so Android's own DHCP client cannot send through the bug.
+- New location source **Android location** (`GPS_SOURCE android`, picked by Auto on Android): the phone's own position while ATAK or a map app uses the GPS.
+- The active scan also tries busybox `udhcpc` for an address.
+
 ## 1.0.0
 - First release for the Hak5 Plunder Bug, as a Python 3 program (standard library only) for the computer the bug plugs into: Linux / Raspberry Pi, Windows and macOS.
 - Finds the bug by its MAC (`00:13:37`) and mutes it the way Hak5's `plunderbug.sh` / `plunderbug.ps1` do (iptables on Linux, adapter bindings on Windows, networksetup on macOS). Raises an alert if this computer sends anything through the bug while it is muted.

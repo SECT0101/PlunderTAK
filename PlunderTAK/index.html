@@ -171,7 +171,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:20px}
     </div>
     <div class="card wide"><h3>2. Location</h3>
       <div class="frm"><label>Primary source</label><select id="loc-mode"><option value="auto">Auto (in the order below)</option><option value="gps">This computer's GPS</option><option value="atak">My phone (ATAK)</option><option value="site">Saved site</option><option value="manual">Manual</option><option value="ip">Network (public IP)</option></select>
-        <label>GPS source</label><select id="gps-src"><option value="auto">Auto</option><option value="windows">Windows location</option><option value="gpsd">gpsd</option><option value="serial">Serial NMEA GPS</option><option value="off">Off</option></select>
+        <label>GPS source</label><select id="gps-src"><option value="auto">Auto</option><option value="windows">Windows location</option><option value="android">Android location (rooted phone)</option><option value="gpsd">gpsd</option><option value="serial">Serial NMEA GPS</option><option value="off">Off</option></select>
         <label>Serial GPS port</label><input id="gps-dev" placeholder="auto, COM3, /dev/ttyACM0">
         <label>My ATAK callsign</label><input id="loc-atak" placeholder="from the TAK Server"></div>
       <div class="row"><button class="b" onclick="saveLoc()">Save location settings</button></div>

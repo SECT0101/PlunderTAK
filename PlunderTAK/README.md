@@ -26,7 +26,7 @@ Use it only on networks you own or are authorized to monitor. Community software
 | Privacy | `ID_MAC` show / partial / hide for MAC addresses sent to TAK. Local files keep the full ones. |
 | GeoChat | Send and receive in the web console. Others can direct-message PlunderTAK: `status`, `where`, `alerts`, `scan`, `help`. |
 | Site survey | Device list, switch port, DHCP servers and alerts as a TAK data package with a survey marker. |
-| Location | This computer's GPS first: Windows location (the CF-33's built-in GPS feeds it), gpsd, or a serial NMEA GPS. Then your ATAK (`MY_ATAK`), a saved site, manual, or the public IP. |
+| Location | This computer's GPS first: Windows location (the CF-33's built-in GPS feeds it), Android location on a rooted phone, gpsd, or a serial NMEA GPS. Then your ATAK (`MY_ATAK`), a saved site, manual, or the public IP. |
 | Web console | `http://<computer>:8484` on every interface, password protected. Offline map tiles kept in the data folder. |
 
 ## Screenshots
@@ -43,8 +43,8 @@ Web console, with demo data.
 
 ## Setup
 
-1. Install Python 3.8 or newer. Windows: also install [Npcap](https://npcap.com) (keep "WinPcap API-compatible Mode" ticked). Linux: `iptables`. macOS: nothing else.
-2. Unzip `PlunderTAK-v1.0.0.zip` anywhere and plug the Plunder Bug into this computer, with the network you are tapping on its two RJ45 ports.
+1. Install Python 3.8 or newer. Windows: also install [Npcap](https://npcap.com) (keep "WinPcap API-compatible Mode" ticked). Linux: `iptables`. macOS: nothing else. Phones: see [With a phone](#with-a-phone).
+2. Unzip the release zip (`PlunderTAK-vX.Y.Z.zip`) anywhere and plug the Plunder Bug into this computer, with the network you are tapping on its two RJ45 ports.
 3. Start it:
    - Windows: double-click `PlunderTAK.cmd` (it asks for administrator rights).
    - Linux / Raspberry Pi / macOS: `./plundertak.sh` (it uses sudo).
@@ -61,6 +61,129 @@ plundertak.py --mute     mute the bug and exit
 plundertak.py --unmute   give the bug its network back (until the next start) and exit
 plundertak.py --version
 ```
+
+## With a phone
+
+The Plunder Bug plugs into a laptop, a Raspberry Pi or a phone. Pick the way that fits:
+
+| Way | Phones | What runs PlunderTAK |
+|---|---|---|
+| [Phone as the screen](#phone-as-the-screen) | Android and iPhone | a laptop or Pi with the bug plugged in |
+| [Pocket Pi](#pocket-pi) | Android and iPhone | a Raspberry Pi Zero 2 W in your pocket, on the phone's hotspot, started over SSH |
+| [Rooted Android](#rooted-android-termux) | Android (rooted) | the phone itself, in Termux, with the bug on its USB-C port |
+
+An iPhone cannot run PlunderTAK itself: iOS gives apps no raw network access and no access to USB network adapters. It works as the screen, and iTAK gets every alert through your TAK Server.
+
+### Phone as the screen
+
+1. Run PlunderTAK on a laptop or Pi as in [Setup](#setup).
+2. Put the phone on the same network (or the laptop on the phone's hotspot).
+3. Open `http://<computer name or IP>:8484` in the phone's browser. The web console fits a phone screen.
+4. ATAK or iTAK on the phone shows the PlunderTAK marker, the alert markers and the alert chat lines through your TAK Server.
+
+Windows asks once to allow Python through the firewall: allow it, or the phone cannot reach port 8484.
+
+### Pocket Pi
+
+A Raspberry Pi Zero 2 W, the Plunder Bug and a power bank fit in a pouch. The Pi joins the phone's hotspot, so the phone is both its screen and its internet for TAK.
+
+You need: a Raspberry Pi Zero 2 W, a microSD card, a micro-USB OTG to USB-C adapter (or cable) for the bug, and a power bank. The bug goes on the Pi's **USB** port (the inner one); the power bank on **PWR IN**.
+
+1. Turn on the phone's hotspot and note its name and password.
+2. On a computer, write **Raspberry Pi OS Lite** to the microSD card with Raspberry Pi Imager. In its settings: hostname `plundertak`, your user name and password, SSH on, and Wi-Fi = the phone's hotspot.
+3. Start the Pi. From the computer (or an SSH app on the phone):
+
+   ```
+   ssh <user>@plundertak.local
+   ```
+
+   ```
+   sudo apt update
+   ```
+
+   ```
+   sudo apt install -y python3 iptables unzip
+   ```
+
+   ```
+   wget https://github.com/SECT0101/PlunderTAK/releases/download/v1.0.1/PlunderTAK-v1.0.1.zip
+   ```
+
+   ```
+   unzip PlunderTAK-v1.0.1.zip
+   ```
+
+   ```
+   cd PlunderTAK
+   ```
+
+   ```
+   ./plundertak.sh
+   ```
+
+4. Open `http://plundertak.local:8484` on the phone. If the phone does not find that name, use the Pi's IP from the hotspot's list of connected devices.
+5. Location: set **My ATAK callsign** in Setup to your phone's callsign, so PlunderTAK uses the phone's position from TAK.
+
+**Keep it running after SSH closes.** Start PlunderTAK inside `tmux`, so it keeps running when the phone's SSH app disconnects:
+
+```
+sudo apt install -y tmux
+```
+
+```
+tmux new -s plundertak
+```
+
+```
+cd ~/PlunderTAK
+```
+
+```
+./plundertak.sh
+```
+
+Leave it running with Ctrl+B, then D. Later, from a new SSH session, see it again with `tmux attach -t plundertak`, and stop it with Ctrl+C.
+
+### Rooted Android (Termux)
+
+On a **rooted** Android phone (Magisk), PlunderTAK runs in Termux with the Plunder Bug on the phone's USB-C port. Root is needed to listen to the tapped wire and to keep the bug quiet; without root, Android gives apps neither.
+
+1. Install [Termux](https://f-droid.org/packages/com.termux/) from F-Droid (the Play Store version is outdated).
+2. In Termux:
+
+   ```
+   pkg install -y python tsu wget unzip
+   ```
+
+   ```
+   wget https://github.com/SECT0101/PlunderTAK/releases/download/v1.0.1/PlunderTAK-v1.0.1.zip
+   ```
+
+   ```
+   unzip PlunderTAK-v1.0.1.zip
+   ```
+
+   ```
+   cd PlunderTAK
+   ```
+
+   ```
+   termux-wake-lock
+   ```
+
+   ```
+   ./plundertak.sh
+   ```
+
+   Magisk asks to give Termux root: allow it. `termux-wake-lock` keeps Android from pausing PlunderTAK when the screen is off.
+3. Plug in the Plunder Bug, then open `http://localhost:8484` in the phone's browser.
+4. Location: **Android location** (Auto picks it) reads the phone's own position while ATAK or a map app is using the GPS. Or set **My ATAK callsign**.
+
+Good to know on Android:
+
+- Android tries to get an address on any USB network adapter. PlunderTAK blocks everything the phone would send through the bug with a `tc` drop filter as well as iptables. If the phone's kernel has no `tc` drop action, the log says so, and **Computer not quiet on the tap** tells you if Android sent anything.
+- An active scan unmutes the bug and lets Android's own DHCP give it an address, then mutes it again.
+- Keep Termux running in the background (its notification stays). Battery use goes up while the bug is plugged in.
 
 ## Files
 
@@ -110,7 +233,7 @@ All of these are in the web console's Settings tab.
 | Setting | Default | What it does |
 |---|---|---|
 | `LOC_MODE` | `auto` | primary source: auto / gps / atak / site / manual / ip (then the rest, in that order) |
-| `GPS_SOURCE` | `auto` | auto / windows (Windows location) / gpsd / serial / off |
+| `GPS_SOURCE` | `auto` | auto / windows (Windows location) / android (rooted phone) / gpsd / serial / off |
 | `GPS_DEVICE` | `auto` | serial GPS: auto / COM3 / /dev/ttyACM0 / /dev/cu.usbmodem1101 |
 | `GPS_BAUD` | `9600` | serial GPS speed |
 | `GPS_MAX_AGE` | `30` | seconds a GPS fix stays usable |

@@ -14,12 +14,13 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 from xml.sax.saxutils import escape as _xesc
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 PRODUCT = "PlunderTAK"
 IS_WIN = os.name == "nt"
 IS_MAC = sys.platform == "darwin"
 IS_LINUX = sys.platform.startswith("linux")
-OS_NAME = "Windows" if IS_WIN else ("macOS" if IS_MAC else "Linux")
+IS_ANDROID = IS_LINUX and (sys.platform == "android" or os.path.exists("/system/build.prop"))   # rooted phone, Termux
+OS_NAME = "Windows" if IS_WIN else ("macOS" if IS_MAC else ("Android" if IS_ANDROID else "Linux"))
 APP = os.path.dirname(os.path.abspath(__file__))
 BASE = os.environ.get("PT_BASE", os.path.join(APP, "data"))
 CERTS = os.path.join(BASE, "certs")
@@ -106,7 +107,7 @@ DEFAULTS = [
     ("SA_INTERVAL", "30"),           # seconds between position/status reports
     ("# Location", None),
     ("LOC_MODE", "auto"),            # primary source: auto | gps | atak | site | manual | ip (then the rest, in that order)
-    ("GPS_SOURCE", "auto"),          # auto | windows (Windows location) | gpsd | serial | off
+    ("GPS_SOURCE", "auto"),          # auto | windows (Windows location) | android (rooted phone) | gpsd | serial | off
     ("GPS_DEVICE", "auto"),          # serial GPS: auto | COM3 | /dev/ttyACM0 | /dev/cu.usbmodem1101
     ("GPS_BAUD", "9600"),
     ("GPS_MAX_AGE", "30"),           # seconds a GPS fix stays usable
@@ -1408,10 +1409,31 @@ def mute(bug, on=True):
                 run_rc(["ip", "-4", "addr", "flush", "dev", name])
         if have("sysctl"):
             run_rc(["sysctl", "-q", "-w", "net.ipv6.conf.%s.disable_ipv6=%d" % (name.replace(".", "/"), 1 if on else 0)])
+        if IS_ANDROID:                  # Android's own DHCP client sends through raw sockets: drop every frame at the adapter
+            tc_mute(name, on)
     if errs:
         raise RuntimeError("could not %s %s: %s" % (what, name, "; ".join(errs)))
     log("%s %s (%s)" % ("muted" if on else "unmuted", name, OS_NAME))
     return "%sd %s" % (what, name)
+
+
+def tc_mute(name, on):
+    """Android: a tc egress filter drops everything this phone would send through the bug, raw sockets included."""
+    if not have("tc"):
+        log("tc is not available: Android's own DHCP client may still send through the bug", "warning")
+        return
+    run_rc(["tc", "qdisc", "del", "dev", name, "clsact"])
+    if not on:
+        return
+    rc, out = run_rc(["tc", "qdisc", "add", "dev", name, "clsact"])
+    if rc == 0:
+        rc, out = run_rc(["tc", "filter", "add", "dev", name, "egress", "matchall", "action", "drop"])
+        if rc != 0:
+            rc, out = run_rc(["tc", "filter", "add", "dev", name, "egress", "protocol", "all", "u32", "match", "u32", "0", "0",
+                              "action", "drop"])
+    if rc != 0:
+        log("tc could not drop frames on %s (%s): Android's own DHCP client may still send through the bug"
+            % (name, out.strip()[-120:] or "kernel has no tc drop action"), "warning")
 
 
 def is_muted(bug):
@@ -2316,7 +2338,8 @@ class Scan:
             if IS_LINUX and not tried and time.time() - t0 > 6:
                 tried = True                 # no network manager took it: ask a DHCP client directly
                 for c in (["dhclient", "-1", bug["name"]], ["dhcpcd", "-1", "-t", "20", bug["name"]],
-                          ["udhcpc", "-i", bug["name"], "-n", "-q", "-t", "5"]):
+                          ["udhcpc", "-i", bug["name"], "-n", "-q", "-t", "5"],
+                          ["busybox", "udhcpc", "-i", bug["name"], "-n", "-q", "-t", "5"]):
                     if have(c[0]):
                         run_rc(c, 30)
                         break
@@ -2427,7 +2450,7 @@ class Scan:
 SCAN = Scan()
 
 # ----------------------------------------------------------------------------------------------
-# location: this computer's GPS first (Windows location, gpsd, or a serial NMEA GPS), then the shared list
+# location: this computer's GPS first (Windows location, Android location, gpsd, or a serial NMEA GPS), then the shared list
 # ----------------------------------------------------------------------------------------------
 LOC_ORDER = ["gps", "atak", "site", "manual", "ip"]
 
@@ -2501,6 +2524,38 @@ class PosixSerial:
         os.close(self.fd)
 
 
+def android_elapsed(t):
+    """'+1d2h3m4s567ms' (dumpsys elapsed realtime) -> seconds."""
+    sec = 0.0
+    for v, u in re.findall(r"(\d+)(ms|d|h|m|s)", t):
+        sec += int(v) * {"ms": 0.001, "d": 86400, "h": 3600, "m": 60, "s": 1}[u]
+    return sec
+
+
+def android_location(max_age=None):
+    """The freshest location in 'dumpsys location' -> (lat, lon, ce, hae) or None."""
+    max_age = max_age or max(10, cfgi("GPS_MAX_AGE", 30))
+    out = run(["dumpsys", "location"], 15)
+    try:
+        up = float(open("/proc/uptime").read().split()[0])
+    except Exception:
+        up = None
+    best = None
+    for m in re.finditer(r"Location\[(\w+) (-?\d+\.\d+),\s*(-?\d+\.\d+)([^\]]*)\]", out):
+        rest = m.group(4)
+        et = re.search(r"et=(\+[0-9dhms]+)", rest)
+        age = (up - android_elapsed(et.group(1))) if (et and up) else None
+        if age is None or age < 0 or age > max_age:
+            continue
+        acc = re.search(r"(?:hAcc|acc)=([\d.]+)", rest)
+        alt = re.search(r"alt=(-?[\d.]+)", rest)
+        cand = (age, float(m.group(2)), float(m.group(3)), max(3, round(float(acc.group(1)))) if acc else 10,
+                float(alt.group(1)) if alt else 0.0)
+        if best is None or cand[0] < best[0]:
+            best = cand
+    return best[1:] if best else None
+
+
 def serial_ports():
     if IS_WIN:
         rc, out = ps("[System.IO.Ports.SerialPort]::GetPortNames() -join ' '", 15)
@@ -2521,7 +2576,7 @@ class Gps:
                 self.set(source="off", fix=False, error="")
                 time.sleep(15)
                 continue
-            order = [src] if src != "auto" else (["windows", "serial"] if IS_WIN else ["gpsd", "serial"])
+            order = [src] if src != "auto" else (["windows", "serial"] if IS_WIN else (["android", "gpsd", "serial"] if IS_ANDROID else ["gpsd", "serial"]))
             for s in order:
                 try:
                     getattr(self, "run_" + s)()
@@ -2554,6 +2609,24 @@ class Gps:
                     self.set(error="Windows location: %s" % line.decode("utf-8", "replace").strip()[:160])
         finally:
             p.kill()
+
+    # Android (rooted phone): the phone's last location from "dumpsys location" - fresh while ATAK or a map app uses the GPS
+    def run_android(self):
+        if not IS_ANDROID:
+            raise RuntimeError("only on Android")
+        self.set(source="android", device="Android location")
+        fails = 0
+        while cfg("GPS_SOURCE", "auto").lower() in ("auto", "android"):
+            fix = android_location()
+            if fix:
+                fails = 0
+                self.set(lat=fix[0], lon=fix[1], ce=fix[2], hae=fix[3], fix=True, time=time.time(), error="")
+            else:
+                fails += 1
+                self.set(fix=False, error="Android location: no fresh fix (open ATAK or a map app so the phone uses its GPS)")
+                if fails >= 12:
+                    return                          # about 2 minutes without a fix: try gpsd / serial
+            time.sleep(10)
 
     # gpsd on Linux / macOS / Raspberry Pi
     def run_gpsd(self):

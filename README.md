@@ -4,7 +4,7 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_me_a_coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/sect0101)
 
-Connects the **Hak5 Plunder Bug** smart LAN tap to the **TAK** ecosystem (ATAK, WinTAK, iTAK, WebTAK, CloudTAK) over Cursor-on-Target. The Plunder Bug has no CPU, so PlunderTAK runs on the computer it is plugged into (Linux or Raspberry Pi, Windows, macOS). It mutes the bug the way Hak5's scripts do, listens to the tapped wire, and raises TAK alerts for new devices, rogue DHCP servers, ARP spoofing, a moved switch port and a pulled cable.
+Connects the **Hak5 Plunder Bug** smart LAN tap to the **TAK** ecosystem (ATAK, WinTAK, iTAK, WebTAK, CloudTAK) over Cursor-on-Target. The Plunder Bug has no CPU, so PlunderTAK runs on the computer it is plugged into (Linux or Raspberry Pi, Windows, macOS, or a rooted Android phone), and works with Android and iPhone as the screen. It mutes the bug the way Hak5's scripts do, listens to the tapped wire, and raises TAK alerts for new devices, rogue DHCP servers, ARP spoofing, a moved switch port and a pulled cable.
 
 **PlunderTAK is written in Python (standard library only) and runs on the host computer. It is community software and is not supported or guaranteed by Hak5.** See [Legal](#legal).
 
@@ -20,7 +20,7 @@ Also see [BunnyTAK](https://github.com/SECT0101/BunnyTAK) for the Bash Bunny, [S
 
 | Program | Device | Version | Description |
 |---|---|---|---|
-| [PlunderTAK](PlunderTAK/) | Hak5 Plunder Bug on Linux / Raspberry Pi, Windows or macOS | 1.0.0 | Finds and mutes the bug (Hak5's way on each system) and checks it stays quiet; a sensor marker on TAK; passive alerts for new devices with their DHCP host names, rogue DHCP servers, ARP spoofing, the switch and port from LLDP / CDP, the bug unplugged and a quiet tap; watched devices; an optional active scan that unmutes only while it runs; GeoChat with chat commands; a site survey data package; location from this computer's GPS first; TAK setup like ATAK (connection package, certificates with their own passwords, or enrollment) with no openssl needed; and a web console on port 8484. |
+| [PlunderTAK](PlunderTAK/) | Hak5 Plunder Bug on Linux / Raspberry Pi, Windows, macOS or rooted Android | 1.0.1 | Finds and mutes the bug (Hak5's way on each system) and checks it stays quiet; a sensor marker on TAK; passive alerts for new devices with their DHCP host names, rogue DHCP servers, ARP spoofing, the switch and port from LLDP / CDP, the bug unplugged and a quiet tap; watched devices; an optional active scan that unmutes only while it runs; GeoChat with chat commands; a site survey data package; location from this computer's GPS first; TAK setup like ATAK (connection package, certificates with their own passwords, or enrollment) with no openssl needed; and a web console on port 8484. |
 
 ## Repository layout
 
@@ -31,8 +31,8 @@ PlunderTAK/
 ├── index.html         # the web console
 ├── static/            # Leaflet for the web map
 ├── PlunderTAK.cmd     # Windows: starts it as administrator
-├── plundertak.sh      # Linux / Raspberry Pi / macOS: starts it with sudo
-└── README.md          # setup, features, alerts, every setting, files
+├── plundertak.sh      # Linux / Raspberry Pi / macOS / Termux: starts it with sudo
+└── README.md          # setup, phones, features, alerts, every setting, files
 docs/
 ├── logo.png           # the PlunderTAK logo
 └── web-*.jpg          # web console screenshots: status, network, alerts, chat, settings, setup (demo data)
@@ -47,8 +47,8 @@ Your settings, certificates and baselines live in `PlunderTAK/data/`, created on
 
 - A Hak5 Plunder Bug
 - Python 3.8 or newer on the computer it plugs into
-- Windows: [Npcap](https://npcap.com). Linux: `iptables`. macOS: nothing else
-- Administrator (Windows) or root (Linux / macOS) rights, to mute the bug and listen
+- Windows: [Npcap](https://npcap.com). Linux: `iptables`. macOS: nothing else. Rooted Android: Termux with `tsu`
+- Administrator (Windows) or root (Linux / macOS / Android) rights, to mute the bug and listen
 - A TAK Server, plus a client certificate for TLS (or enroll with a TAK username)
 - Optional: nmap for active scans; a GPS (Windows location, gpsd or a serial NMEA GPS)
 
