@@ -8,7 +8,7 @@ Connects the **Hak5 Plunder Bug** smart LAN tap to the **TAK** ecosystem (ATAK, 
 
 **PlunderTAK is written in Python (standard library only) and runs on the host computer. It is community software and is not supported or guaranteed by Hak5.** See [Legal](#legal).
 
-Also see [BunnyTAK](https://github.com/SECT0101/BunnyTAK) for the Bash Bunny, [SquirrelTAK](https://github.com/SECT0101/SquirrelTAK) for the Packet Squirrel, [TurtleTAK](https://github.com/SECT0101/TurtleTAK) for the LAN Turtle, [SharkTAKDisplay](https://github.com/SECT0101/SharkTAKDisplay) for the Shark Jack Display and [PagerTAK](https://github.com/SECT0101/PagerTAK) for the WiFi Pineapple Pager. All projects: [tak5.org](https://tak5.org).
+Also see [CoconutTAK](https://github.com/SECT0101/CoconutTAK) for the WiFi Coconut, [BunnyTAK](https://github.com/SECT0101/BunnyTAK) for the Bash Bunny, [SquirrelTAK](https://github.com/SECT0101/SquirrelTAK) for the Packet Squirrel, [TurtleTAK](https://github.com/SECT0101/TurtleTAK) for the LAN Turtle, [SharkTAKDisplay](https://github.com/SECT0101/SharkTAKDisplay) for the Shark Jack Display, [PineappleTAK](https://github.com/SECT0101/PineappleTAK-MK7) for the WiFi Pineapple and [PagerTAK](https://github.com/SECT0101/PagerTAK) for the WiFi Pineapple Pager. All projects: [tak5.org](https://tak5.org).
 
 ---
 
