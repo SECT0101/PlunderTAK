@@ -41,6 +41,8 @@ PlunderTAK/
 └── README.md          # setup, phones, features, alerts, every setting, files
 docs/
 ├── logo.png           # the PlunderTAK logo
+├── atak-plunder.jpg   # ATAK: alert markers and GeoChat (demo data)
+├── wintak-plunder.jpg # WinTAK: the same alerts (demo data)
 └── web-*.jpg          # web console screenshots: status, network, alerts, chat, settings, setup (demo data)
 .github/
 ├── FUNDING.yml        # Buy Me a Coffee (Sponsor button)
